@@ -1,0 +1,81 @@
+#!/usr/bin/env php
+<?php
+
+declare(strict_types=1);
+
+require __DIR__ . '/../vendor/autoload.php';
+
+use App\Database\Connection;
+use App\Database\Migrator;
+use App\Support\Env;
+use Database\Seeds\CatalogSeeder;
+
+Env::load(dirname(__DIR__));
+
+$command = $argv[1] ?? 'help';
+$baseDir = dirname(__DIR__);
+$migrationsDir = $baseDir . DIRECTORY_SEPARATOR . 'database' . DIRECTORY_SEPARATOR . 'migrations';
+
+switch ($command) {
+    case 'migrate':
+        $pdo = Connection::get(true);
+        $migrator = new Migrator($pdo, $migrationsDir);
+        $applied = $migrator->migrate();
+        echo empty($applied) ? "No pending migrations.\n" : "Applied: " . implode(', ', $applied) . "\n";
+        break;
+
+    case 'migrate:rollback':
+        $pdo = Connection::get(true);
+        $migrator = new Migrator($pdo, $migrationsDir);
+        $rolled = $migrator->rollbackLast();
+        echo $rolled ? "Rolled back: {$rolled}\n" : "Nothing to rollback.\n";
+        break;
+
+    case 'seed':
+        $pdo = Connection::get(true);
+        CatalogSeeder::run($pdo);
+        echo "Catalog seeded successfully.\n";
+        break;
+
+    case 'admin:hash-password':
+        $password = $argv[2] ?? '';
+        if ($password === '') {
+            fwrite(STDERR, "Usage: php bin/console admin:hash-password <password>\n");
+            exit(1);
+        }
+        echo password_hash($password, PASSWORD_ARGON2ID) . "\n";
+        break;
+
+    case 'ingest':
+        $pdo = Connection::get(false);
+        $sourceFilter = $argv[2] ?? null;
+        $orchestrator = new \App\Ingest\IngestOrchestrator($pdo, $baseDir . DIRECTORY_SEPARATOR . 'storage');
+        $summary = $orchestrator->runAll($sourceFilter);
+        echo json_encode($summary, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES) . "\n";
+        break;
+
+    case 'news':
+        $pdo = Connection::get(false);
+        $summary = (new \App\Ingest\NewsIngestor($pdo))->runAll();
+        echo json_encode($summary, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES) . "\n";
+        break;
+
+    case 'sitemap':
+        $pdo = Connection::get(false);
+        $xml = (new \App\Services\SitemapService($pdo))->generate();
+        $out = $baseDir . DIRECTORY_SEPARATOR . 'public' . DIRECTORY_SEPARATOR . 'sitemap.xml';
+        file_put_contents($out, $xml);
+        echo "Generated {$out} (" . strlen($xml) . " bytes)\n";
+        break;
+
+    default:
+        echo "Server Patch Atlas CLI\n";
+        echo "Commands:\n";
+        echo "  migrate              Run pending database migrations\n";
+        echo "  migrate:rollback     Rollback last migration\n";
+        echo "  seed                 Seed official OS catalog and source registry\n";
+        echo "  ingest [source_key]  Run official advisory ingestion (hourly worker)\n";
+        echo "  sitemap              Generate public/sitemap.xml\n";
+        echo "  admin:hash-password  Generate Argon2id hash for ADMIN_PASSWORD_HASH\n";
+        break;
+}

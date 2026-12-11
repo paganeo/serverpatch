@@ -1,0 +1,13 @@
+.env
+/vendor/
+/storage/database/*.sqlite*
+/storage/logs/*.log
+/storage/snapshots/*
+!/storage/snapshots/.gitkeep
+/storage/backups/*
+!/storage/backups/.gitkeep
+/storage/locks/*
+!/storage/locks/.gitkeep
+.phpunit.result.cache
+composer.phar
+*.bak
