@@ -51,7 +51,7 @@ $e = static fn(?string $v): string => Security::e($v);
               <?php endif; ?>
             </td>
             <td><?= $e($ev['system_label']) ?> <?= $e($ev['release_label'] ? "({$ev['release_label']})" : '') ?></td>
-            <td style="font-family:var(--mono);font-size:0.8rem;"><?= $e($ev['cve_list'] ?? '—') ?></td>
+            <td><?= Security::renderTagList($ev['cve_list'] ?? '', 4, 'neutral') ?></td>
             <td>#<?= (int) $ev['revision_number'] ?></td>
             <td><code><?= $e(substr($ev['content_hash'], 0, 12)) ?></code></td>
             <td><a href="<?= $e($ev['source_url']) ?>" target="_blank" rel="noopener noreferrer">Source</a></td>

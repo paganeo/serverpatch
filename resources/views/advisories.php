@@ -55,8 +55,8 @@ $e = static fn(?string $v): string => Security::e($v);
               <a href="<?= $e(Security::advisoryUrl($a)) ?>"><strong><?= $e($a['vendor_advisory_id']) ?></strong></a>
               <div style="font-size:0.82rem;"><?= $e($a['title']) ?></div>
             </td>
-            <td><?= $e($a['product_name'] ?? 'Server OS') ?> <?= $e($a['release_version'] ?? '') ?></td>
-            <td style="font-family:var(--mono);font-size:0.8rem;"><?= $e($a['cves'] ?? '—') ?></td>
+            <td style="white-space:nowrap;"><?= $e($a['product_name'] ?? 'Server OS') ?> <?= $e($a['release_version'] ?? '') ?></td>
+            <td><?= Security::renderTagList($a['cves'] ?? '', 4, 'neutral', Security::advisoryUrl($a)) ?></td>
             <td>
               <span class="chip chip-<?= $a['vendor_severity'] === 'critical' ? 'critical' : ($a['vendor_severity'] === 'high' ? 'high' : 'neutral') ?>">
                 <?= $e($a['vendor_severity']) ?>

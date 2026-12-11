@@ -44,20 +44,20 @@ $e = static fn(?string $v): string => Security::e($v);
       <?php if (empty($rows)): ?>
         <tr><td colspan="7">No patches recorded for <?= (int) $year ?> matching this filter.</td></tr>
       <?php else: ?>
-        <?php foreach ($rows as $r): ?>
+        <?php foreach ($rows as $r): $noticeUrl = Security::advisoryUrl($r); ?>
           <tr>
-            <td style="white-space:nowrap;font-family:var(--mono);font-size:0.82rem;"><?= $e($r['published_at'] ?? 'Unknown') ?></td>
-            <td><a href="<?= $e(Security::advisoryUrl($r)) ?>"><strong><?= $e($r['vendor_advisory_id']) ?></strong></a></td>
-            <td><?= $e($r['product_name'] ?? 'Server OS') ?> <?= $e($r['release_version'] ?? '') ?></td>
-            <td style="font-family:var(--mono);font-size:0.8rem;">
-              <?= $e($r['packages'] ?? '—') ?>
+            <td style="white-space:nowrap;font-family:var(--mono);font-size:0.8rem;"><?= $e(substr((string) ($r['published_at'] ?? 'Unknown'), 0, 16)) ?></td>
+            <td style="white-space:nowrap;"><a href="<?= $e($noticeUrl) ?>"><strong><?= $e($r['vendor_advisory_id']) ?></strong></a></td>
+            <td style="white-space:nowrap;"><?= $e($r['product_name'] ?? 'Server OS') ?> <?= $e($r['release_version'] ?? '') ?></td>
+            <td>
+              <?= Security::renderTagList($r['packages'] ?? '', 4, 'neutral', $noticeUrl) ?>
               <?php if (!empty($r['fixed_versions'])): ?>
-                <div style="color:var(--ok);"><?= $e($r['fixed_versions']) ?></div>
+                <div style="margin-top:0.28rem;"><?= Security::renderTagList($r['fixed_versions'], 3, 'ok', $noticeUrl) ?></div>
               <?php endif; ?>
             </td>
-            <td style="font-family:var(--mono);font-size:0.78rem;"><?= $e($r['cves'] ?? '—') ?></td>
-            <td><span class="chip chip-<?= $r['vendor_severity'] === 'critical' ? 'critical' : ($r['vendor_severity'] === 'high' ? 'high' : 'neutral') ?>"><?= $e($r['vendor_severity']) ?></span></td>
-            <td><a href="<?= $e($r['canonical_url']) ?>" target="_blank" rel="noopener noreferrer">Official</a></td>
+            <td><?= Security::renderTagList($r['cves'] ?? '', 4, 'neutral', $noticeUrl) ?></td>
+            <td style="white-space:nowrap;"><span class="chip chip-<?= $r['vendor_severity'] === 'critical' ? 'critical' : ($r['vendor_severity'] === 'high' ? 'high' : 'neutral') ?>"><?= $e($r['vendor_severity']) ?></span></td>
+            <td style="white-space:nowrap;"><a href="<?= $e($r['canonical_url']) ?>" target="_blank" rel="noopener noreferrer">Official</a></td>
           </tr>
         <?php endforeach; ?>
       <?php endif; ?>

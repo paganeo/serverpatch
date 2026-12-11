@@ -24,6 +24,29 @@ final class Security
         return '/advisories/' . rawurlencode($uid);
     }
 
+    public static function renderTagList(?string $csv, int $maxVisible = 4, string $variant = 'neutral', ?string $moreUrl = null): string
+    {
+        $items = array_values(array_filter(array_map('trim', explode(',', (string) $csv)), static fn(string $v): bool => $v !== ''));
+        if (empty($items)) {
+            return '<span style="color:var(--text-muted);">—</span>';
+        }
+        $shown = array_slice($items, 0, $maxVisible);
+        $extra = count($items) - count($shown);
+        $cls = $variant === 'ok' ? 'tag-pill tag-pill-ok' : 'tag-pill';
+        $html = '<div class="tag-list">';
+        foreach ($shown as $item) {
+            $html .= '<span class="' . $cls . '">' . self::e($item) . '</span>';
+        }
+        if ($extra > 0) {
+            $label = '+' . $extra . ' more';
+            $html .= $moreUrl
+                ? '<a class="tag-pill tag-pill-more" href="' . self::e($moreUrl) . '">' . $label . '</a>'
+                : '<span class="tag-pill tag-pill-more">' . $label . '</span>';
+        }
+        $html .= '</div>';
+        return $html;
+    }
+
     public static function startSession(): void
     {
         if (session_status() === PHP_SESSION_ACTIVE) {
