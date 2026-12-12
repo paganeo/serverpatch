@@ -11,3 +11,6 @@
 .phpunit.result.cache
 composer.phar
 *.bak
+
+# Local SFTP connection profile
+.vscode/sftp.json

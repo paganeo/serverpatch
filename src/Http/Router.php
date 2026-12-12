@@ -158,7 +158,7 @@ final class Router
             Security::sendHeaders($isFiltered);
 
             $rows = $this->pdo->query(
-                'SELECT r.*, r.slug AS release_slug, p.official_name, p.family, p.lifecycle_url
+                'SELECT r.*, r.slug AS release_slug, p.official_name, p.family, p.lifecycle_url, p.primary_source_url
                  FROM releases r JOIN products p ON p.id = r.product_id
                  ORDER BY p.family ASC, p.official_name ASC, r.version DESC'
             )->fetchAll();

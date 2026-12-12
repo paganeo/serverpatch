@@ -36,7 +36,7 @@ $e = static fn(?string $v): string => Security::e($v);
     <p style="font-size:0.85rem;color:var(--text-muted);">Package Manager: <code><?= $e($release['package_manager'] ?? 'Vendor Tool') ?></code></p>
     <pre class="cmd-box" id="rel-cmd"><?= $e($release['update_command_template'] ?? 'Consult official vendor documentation.') ?></pre>
     <button class="btn btn-sm" type="button" data-copy-target="rel-cmd">Copy command</button>
-    <a class="btn btn-sm" href="<?= $e($release['primary_source_url']) ?>" target="_blank" rel="noopener noreferrer">Vendor Security Advisories</a>
+    <a class="btn btn-sm" href="<?= $e($release['primary_source_url']) ?>" target="_blank" rel="noopener noreferrer"><?= str_starts_with($release['slug'] ?? '', 'windows-11-') ? 'Windows 11 Update History' : 'Vendor Security Advisories' ?></a>
   </section>
 </div>
 

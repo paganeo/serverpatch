@@ -94,7 +94,12 @@ $familyLabels = [
               </td>
               <td><?= $e($item['standard_eol_date'] ?? I18n::t('not_published')) ?></td>
               <td><?= $e($item['extended_eol_date'] ?? I18n::t('not_published')) ?></td>
-              <td><a href="<?= $e($item['lifecycle_url']) ?>" target="_blank" rel="noopener noreferrer">Lifecycle</a></td>
+              <td>
+                <a href="<?= $e($item['lifecycle_url']) ?>" target="_blank" rel="noopener noreferrer">Lifecycle</a>
+                <?php if (!empty($item['primary_source_url']) && $item['family'] === 'windows' && str_contains($item['release_slug'], 'windows-11')): ?>
+                  <br><a href="<?= $e($item['primary_source_url']) ?>" target="_blank" rel="noopener noreferrer">Update history</a>
+                <?php endif; ?>
+              </td>
             </tr>
           <?php endforeach; ?>
         </tbody>

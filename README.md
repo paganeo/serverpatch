@@ -17,6 +17,11 @@ Server Patch Atlas is a defensive, auditable public registry of server operating
   - Consent-gated Google Analytics 4 & Google AdSense modules
   - SEO: `robots.txt`, dynamic `sitemap.xml`, `ads.txt` (only when verified publisher ID is set), `/.well-known/security.txt`
 
+## Windows 11 Release and Update References
+- The Systems catalog includes Windows 11 versions 23H2 through 26H2, with availability and support dates seeded by `php bin/console seed`.
+- Each Windows 11 release links to Microsoft's [release information](https://learn.microsoft.com/en-us/windows/release-health/windows11-release-information) and [update history](https://support.microsoft.com/en-us/topic/windows-11-update-history). These official pages list the current monthly updates and their KB articles.
+- Refresh the catalog after updating seed data with `php bin/console seed`. Check Microsoft's release pages for the latest build, KB, and support status because they change over time.
+
 ## Local Setup & Tests
 ```bash
 composer install
