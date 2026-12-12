@@ -7,7 +7,7 @@ use App\Support\Security;
 
 $e = static fn(?string $v): string => Security::e($v);
 $familyLabels = [
-    'linux' => 'Linux Server Distributions',
+    'linux' => 'Linux Server & Container Host Distributions',
     'unix' => 'Certified UNIX Systems (SUS / POSIX)',
     'unix_like' => 'Unix-Like Operating Systems (BSD)',
     'windows' => 'Microsoft Windows Server',
@@ -96,8 +96,8 @@ $familyLabels = [
               <td><?= $e($item['extended_eol_date'] ?? I18n::t('not_published')) ?></td>
               <td>
                 <a href="<?= $e($item['lifecycle_url']) ?>" target="_blank" rel="noopener noreferrer">Lifecycle</a>
-                <?php if (!empty($item['primary_source_url']) && $item['family'] === 'windows' && str_contains($item['release_slug'], 'windows-11')): ?>
-                  <br><a href="<?= $e($item['primary_source_url']) ?>" target="_blank" rel="noopener noreferrer">Update history</a>
+                <?php if (!empty($item['primary_source_url']) && preg_match('/^(windows-11|alpine-linux|azure-linux|cos-|bottlerocket-|flatcar-linux-)/', $item['release_slug'])): ?>
+                  <br><a href="<?= $e($item['primary_source_url']) ?>" target="_blank" rel="noopener noreferrer"><?= str_starts_with($item['release_slug'], 'windows-11-') ? 'Update history' : 'Security / updates' ?></a>
                 <?php endif; ?>
               </td>
             </tr>
